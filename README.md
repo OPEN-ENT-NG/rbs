@@ -14,45 +14,39 @@
 
 Le build tourne dans Docker (front npm + gulp, puis backend Maven). `init` génère le `.env` et le `build.compose.yaml` utilisés par les commandes suivantes.
 
-## Déploier dans ent-core
+## Déployer dans ent-core
 
 
 ## Configuration
 
-Dans le fichier `/ent-core.json.template` :
+Dans le fichier `deployment/rbs/conf.json.template` :
 
 
 Déclarer l'application dans la liste :
 <pre>
-	{
-      "name": "net.atos~rbs~0.1-SNAPSHOT",
+    {
+      "name": "net.atos~rbs~${rbsVersion}",
       "config": {
         "main" : "net.atos.entng.rbs.Rbs",
         "port" : 8026,
         "sql" : true,
-        "mongodb" : false,
+        "mongodb" : true,
         "neo4j" : true,
         "app-name" : "Réservation de ressources",
         "app-address" : "/rbs",
         "app-icon" : "rbs-large",
-        "host": "http://localhost:8090",
-        "ssl" : false,
+        "host": "${host}",
+        "ssl" : $ssl,
         "auto-redeploy": false,
-        "userbook-host": "http://localhost:8090",
+        "userbook-host": "${host}",
         "integration-mode" : "HTTP",
-        "mode" : "dev"
+        "mode" : "${mode}"
       }
     }
 </pre>
 
 
-Associer une route d'entée à la configuration du module proxy intégré (`"name": "fr.wseduc~rbs~0.1-SNAPSHOT"`) :
-<pre>
-	{
-		"location": "/rbs",
-		"proxy_pass": "http://localhost:8026"
-	}
-</pre>
+Il n'y a plus de route à déclarer : dans le springboard, Traefik envoie `/rbs` au module, que vertx-service-launcher enregistre automatiquement (préfixe tiré de `path-prefix`, ou à défaut du nom de la classe `main` en minuscules).
 
 
 # Présentation du module
@@ -71,10 +65,13 @@ RBS met en œuvre un comportement de recherche sur le nom des ressources, des ty
 Les données du module sont stockées dans une base PostgreSQL, dans le schéma `rbs`.
 Les scripts sql se trouvent dans le dossier "src/main/resources/sql".
 
-3 tables représentent le modèle relationnel applicatif :
+3 tables principales représentent le modèle relationnel applicatif :
  * `resource_type` : Types de ressources
  * `resource` : Ressources
  * `booking` : Réservations et créneaux de réservation
+
+Les migrations créent aussi `availability` (disponibilités et indisponibilités des ressources), `notifications`, `groups`, `members`, `users` (copie locale des groupes et utilisateurs pour le partage) et `scripts` (suivi des migrations SQL appliquées).
+
 Une Réservation ponctuelle correspond à une entrée dans la table Booking
 Une Réservation périodique correspond à une entrée mère dans la table `booking` représentant la réservation, et n entrées filles dans la table `booking` correspondant aux créneaux
 
@@ -85,11 +82,13 @@ Les tables `resource_type` et `resource` sont liées à des tables de partage po
 
 ## Modèle serveur
 
-Le module serveur utilise 4 contrôleurs :
+Le module serveur utilise 6 contrôleurs :
  * `DisplayController` : Routage des vues et sécurité globale
  * `ResourceTypeController` : APIs de manipulation des Types de ressources et sécurité sur ces objets
  * `ResourceController` : APIs de manipulation des Ressources et sécurité sur ces objets
  * `BookingController` : APIs de manipulation des Réservations et sécurité sur ces objets, contrôles particuliers sur le status des Réservations et les propriétés des Ressources et Types de ressources.
+ * `AvailabilityController` : APIs de gestion des disponibilités et indisponibilités d'une Ressource
+ * `EventBusController` : traitements reçus sur le bus Vert.x à l'adresse `net.atos.entng.rbs`
 
 Les contrôleurs étendent les classes du framework Ent-core exploitant les CrudServices de base.
 Pour manipulations spécifiques, des classes de Service sont utilisées :
