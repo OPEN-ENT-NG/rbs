@@ -9,8 +9,10 @@
 ## Construction
 
 <pre>
-		gradle copyMod
+		./build.sh init clean install
 </pre>
+
+Le build tourne dans Docker (front npm + gulp, puis backend Maven). `init` génère le `.env` et le `build.compose.yaml` utilisés par les commandes suivantes.
 
 ## Déploier dans ent-core
 
