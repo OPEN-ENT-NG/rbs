@@ -46,5 +46,8 @@
   "bugs": {
     "url": "https://github.com/OPEN-ENT-NG/community/issues"
   },
-  "homepage": "https://github.com/OPEN-ENT-NG/community"
+  "homepage": "https://github.com/OPEN-ENT-NG/community",
+  "overrides": {
+    "graceful-fs": "^4.2.11"
+  }
 }
