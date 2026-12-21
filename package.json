@@ -6,8 +6,8 @@
   "dependencies": {
     "@types/core-js": "0.9.42",
     "core-js": "2.4.1",
-    "entcore": "dev",
-    "entcore-toolkit": "dev",
+    "entcore": "npm:@edifice.io/infra-front@dev",
+    "entcore-toolkit": "npm:@edifice.io/toolkit@dev",
     "gulp": "3.9.1",
     "gulp-clean": "^0.3.2",
     "gulp-sourcemaps": "^2.6.0",

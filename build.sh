@@ -92,14 +92,14 @@ buildNode () {
       esac
   else
       echo "[buildNode] Use entcore tag $BRANCH_NAME"
-      entcore_tags=$(npm dist-tags ls entcore)
+      entcore_tags=$(npm dist-tags ls @edifice.io/infra-front)
       if [[ $entcore_tags == *"$BRANCH_NAME"* ]]; then
         case `uname -s` in
           MINGW*)
-            docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view package-lock.json && npm install --no-bin-links && npm rm --no-save entcore && npm install --no-save entcore@$BRANCH_NAME && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
+            docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view package-lock.json && npm install --no-bin-links && npm rm --no-save entcore && npm install --no-save entcore@npm:@edifice.io/infra-front@$BRANCH_NAME && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
                         ;;
           *)
-            docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view package-lock.json && npm install && npm rm --no-save entcore && npm install --no-save entcore@$BRANCH_NAME && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
+            docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view package-lock.json && npm install && npm rm --no-save entcore && npm install --no-save entcore@npm:@edifice.io/infra-front@$BRANCH_NAME && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
         esac
       else
         case `uname -s` in
