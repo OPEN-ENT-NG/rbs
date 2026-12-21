@@ -66,6 +66,8 @@ install () {
 
 # Under node >= 12, gulp 3 exits 0 without running 'build' when webpack reports an error:
 # start from a clean view/ and fail if it was not generated.
+# package-lock.json is removed too: npm 8 writes it (git ignores it) and, in a reused
+# workspace, the next install would follow it and pin the dist-tag dependencies.
 buildNode () {
   #jenkins
   echo "[buildNode] Get branch name from jenkins env..."
@@ -83,10 +85,10 @@ buildNode () {
       echo "[buildNode] Use entcore version from package.json ($BRANCH_NAME)"
       case `uname -s` in
         MINGW*)
-          docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view && npm install --no-bin-links && npm update entcore && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
+          docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view package-lock.json && npm install --no-bin-links && npm update entcore && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
           ;;
         *)
-          docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view && npm install && npm update entcore && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
+          docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view package-lock.json && npm install && npm update entcore && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
       esac
   else
       echo "[buildNode] Use entcore tag $BRANCH_NAME"
@@ -94,18 +96,18 @@ buildNode () {
       if [[ $entcore_tags == *"$BRANCH_NAME"* ]]; then
         case `uname -s` in
           MINGW*)
-            docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view && npm install --no-bin-links && npm rm --no-save entcore && npm install --no-save entcore@$BRANCH_NAME && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
+            docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view package-lock.json && npm install --no-bin-links && npm rm --no-save entcore && npm install --no-save entcore@$BRANCH_NAME && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
                         ;;
           *)
-            docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view && npm install && npm rm --no-save entcore && npm install --no-save entcore@$BRANCH_NAME && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
+            docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view package-lock.json && npm install && npm rm --no-save entcore && npm install --no-save entcore@$BRANCH_NAME && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
         esac
       else
         case `uname -s` in
            MINGW*)
-             docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view && npm install --no-bin-links && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
+             docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view package-lock.json && npm install --no-bin-links && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
                 ;;
            *)
-             docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view && npm install && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
+             docker compose run --rm -u "$USER_UID:$GROUP_GID" node sh -c "rm -rf src/main/resources/view package-lock.json && npm install && node_modules/gulp/bin/gulp.js build && test -d src/main/resources/view"
         esac
       fi
   fi
