@@ -7,8 +7,11 @@ jobs:
     runs-on: ubuntu-latest
 
     container:
-      image: opendigitaleducation/node:10-alpine
+      image: opendigitaleducation/node:16-alpine-pnpm
       options: --user root -v ${{ github.workspace }}:/home/node/:rw
+      env:
+        # npm >= 7 runs scripts as the workspace owner, who cannot write root's npm cache
+        npm_config_cache: /tmp/.npm
 
     steps:
       - uses: actions/checkout@v1
@@ -16,6 +19,8 @@ jobs:
         run: npm install
       - name: Run build node with Gulp
         run: node_modules/gulp/bin/gulp.js build
+      - name: Check that the views were generated
+        run: test -d src/main/resources/view
       - name: Run test
         run: npm test
 
